@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixel Period Palace</title>
+
+    <!-- PyScript -->
+    <link rel="stylesheet" href="https://pyscript.net/releases/2024.1.1/core.css">
+    <script type="module" src="https://pyscript.net/releases/2024.1.1/core.js"></script>
+
+    <!-- Google Fonts for Pixel Art Style -->
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'VT323', monospace; /* Fallback */
+            font-family: 'Press Start 2P', cursive;
+            background-color: #1a101f; /* Dark purple background */
+            color: #e9d5ff; /* Light purple text */
+            margin: 0;
+            padding: 10px; /* Reduced padding */
+            font-size: 10px; /* Base font size */
+        }
+        .container {
+            max-width: 900px; /* Slightly wider to accommodate calendar */
+            margin: 0 auto;
+            border: 4px solid #3b0764;
+            padding: 15px; /* Reduced padding */
+            background-color: #2a1a3d;
+            box-shadow: 6px 6px 0px #3b0764; /* Adjusted shadow */
+        }
+        h1 {
+            text-align: center;
+            color: #c084fc;
+            font-size: 1.2em; /* Adjusted heading size */
+            margin-top: 0;
+            margin-bottom: 15px; /* Reduced margin */
+            text-shadow: 1px 1px 0px #3b0764; /* Adjusted shadow */
+        }
+        h2 {
+             color: #d8b4fe;
+             font-size: 1em;
+             margin-top: 15px;
+             margin-bottom: 8px;
+             border-bottom: 1px solid #3b0764;
+             padding-bottom: 3px;
+        }
+        label {
+            display: block;
+            margin-bottom: 4px; /* Reduced margin */
+            color: #d8b4fe;
+            font-size: 0.9em; /* Slightly smaller label */
+        }
+        input, textarea, button, select {
+            font-family: 'Press Start 2P', 'VT323', monospace;
+            width: 100%;
+            padding: 6px; /* Reduced padding */
+            margin-bottom: 10px; /* Reduced margin */
+            background-color: #1a101f;
+            color: #e9d5ff;
+            border: 2px solid #3b0764;
+            box-sizing: border-box;
+            font-size: 9px; /* Smaller font in elements */
+        }
+        /* --- Improved Number Input Styling --- */
+        input[type="number"] {
+            width: 100px; /* Increased width */
+            padding: 8px; /* Increased padding for better click area */
+            font-size: 10px; /* Slightly larger font for visibility */
+            /* Make spinner buttons more visible (browser dependent) */
+            -moz-appearance: textfield; /* Firefox */
+        }
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: inner-spin-button; /* Show spin buttons */
+            opacity: 1; /* Make them opaque */
+            /* width and color can be tricky, but this ensures they exist */
+        }
+        /* ------------------------------------- */
+        textarea {
+            height: 60px; /* Reduced height */
+            resize: vertical;
+            line-height: 1.6; /* Adjusted line spacing */
+        }
+        button {
+            background-color: #7e22ce;
+            color: #f3e8ff;
+            border: none;
+            border: 2px solid #3b0764;
+            padding: 8px 12px; /* Reduced padding */
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 8px; /* Smaller button text */
+            box-shadow: 2px 2px 0px #3b0764; /* Adjusted shadow */
+            transition: all 0.1s ease;
+        }
+        button:hover {
+            background-color: #9333ea;
+            box-shadow: 3px 3px 0px #3b0764; /* Adjusted shadow */
+            transform: translate(-1px, -1px); /* Adjusted lift */
+        }
+        button:active {
+             background-color: #6b21a8;
+             box-shadow: 1px 1px 0px #3b0764; /* Adjusted shadow */
+             transform: translate(1px, 1px); /* Adjusted press */
+        }
+        button:disabled {
+            background-color: #581c87;
+            color: #a78bfa;
+            cursor: not-allowed;
+            box-shadow: 2px 2px 0px #3b0764; /* Adjusted shadow */
+            transform: none;
+        }
+        /* --- Smaller Font for Predict Button --- */
+        #predict-next {
+            font-size: 7px; /* Even smaller font */
+        }
+        /* ------------------------------------- */
+        .response-area {
+            background-color: #1a101f;
+            border: 2px solid #3b0764;
+            padding: 8px; /* Reduced padding */
+            min-height: 120px; /* Reduced height */
+            line-height: 1.6; /* Adjusted line spacing */
+            word-spacing: 0.15em; /* Adjusted word spacing */
+            white-space: pre-wrap;
+            overflow-y: auto;
+        }
+        .loading {
+            text-align: center;
+            color: #c084fc;
+        }
+        .quick-buttons {
+             display: grid;
+             grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); /* Adjusted min width */
+             gap: 8px; /* Reduced gap */
+             margin-bottom: 10px; /* Reduced margin */
+        }
+        .quick-buttons button {
+            width: 100%;
+            margin-bottom: 0;
+            font-size: 8px; /* Ensure quick buttons inherit smaller size */
+        }
+        .status-bar {
+            text-align: center;
+            padding: 4px; /* Reduced padding */
+            background-color: #3b0764;
+            color: #e9d5ff;
+            font-size: 8px; /* Smaller status bar text */
+            margin-top: 10px; /* Reduced margin */
+            border-top: 2px solid #1a101f;
+        }
+        py-terminal {
+            display: none;
+        }
+
+        /* --- New Styles for Cycle Tracking --- */
+        .cycle-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* Two columns: Inputs/Status & Calendar */
+            gap: 15px; /* Space between columns */
+            margin-bottom: 15px;
+        }
+        @media (max-width: 768px) {
+            .cycle-section {
+                grid-template-columns: 1fr; /* Stack on smaller screens */
+            }
+        }
+        .cycle-inputs-status {
+             /* Styles for the left column (inputs and status) */
+        }
+        .calendar-container {
+            /* Styles for the right column (calendar) */
+            /* --- Move Calendar Down --- */
+            margin-top: 10px; /* Add space above the calendar container */
+            /* ------------------------- */
+        }
+        /* --- Calendar Size and Layout Changes --- */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1px; /* Further reduced gap */
+            background-color: #3b0764;
+            padding: 1px; /* Reduced padding */
+            /* Smaller overall size */
+            max-width: 250px; /* Limit width */
+            margin: 0 auto; /* Center if container is wider */
+        }
+        .calendar-header {
+            display: contents; /* Make headers part of the grid */
+        }
+        .calendar-day-header {
+            background-color: #581c87;
+            color: #e9d5ff;
+            text-align: center;
+            padding: 3px 0; /* Reduced padding */
+            font-size: 0.6em; /* Smaller header font */
+        }
+        .calendar-day {
+            background-color: #1a101f;
+            color: #a78bfa;
+            text-align: center;
+            padding: 4px 0; /* Reduced padding */
+            font-size: 0.7em; /* Smaller day font */
+            border: 1px solid #3b0764;
+            /* aspect-ratio removed for better control */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer; /* Indicate days are clickable for editing */
+            height: 20px; /* Fixed height for smaller days */
+        }
+        .calendar-day.other-month {
+            color: #581c87; /* Darker color for other month days */
+        }
+        .calendar-day.today {
+            border: 2px dashed #facc15; /* Yellow dashed border for today */
+        }
+        .calendar-day.period {
+            background-color: #c026d3; /* Purple for period */
+            color: white;
+        }
+        .calendar-day.fertile {
+            background-color: #6d28d9; /* Darker purple for fertile */
+            color: white;
+        }
+        .calendar-day.ovulation {
+            background-color: #a855f7; /* Lighter purple for ovulation - should override */
+            color: white;
+            font-weight: bold;
+        }
+         .calendar-day.editable:hover {
+             opacity: 0.8;
+             border: 1px solid white;
+         }
+        /* --- Calendar Header Reorganization --- */
+        .calendar-header-row {
+             display: flex;
+             justify-content: space-between;
+             align-items: center;
+             margin-bottom: 5px;
+        }
+        .calendar-header-row span {
+             font-size: 0.8em; /* Adjust header text size - slightly smaller */
+             flex-grow: 1;
+             text-align: center;
+             /* --- Add Line Spacing --- */
+             line-height: 1.2em; /* Increase line height for Month/Year */
+             /* ----------------------- */
+        }
+        .calendar-header-row button {
+             padding: 4px 6px; /* Adjust button padding */
+             font-size: 0.8em; /* Adjust button font size */
+        }
+        /* ------------------------------------- */
+
+        /* --- Calendar Legend --- */
+        .calendar-legend {
+            font-size: 0.65em; /* Small legend text */
+            margin-top: 8px; /* Space above legend */
+            text-align: center;
+            color: #d8b4fe;
+        }
+        .legend-item {
+            display: inline-block;
+            margin: 0 5px; /* Space between items */
+        }
+        .legend-color-box {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            margin-right: 3px;
+            border: 1px solid #3b0764;
+            vertical-align: middle;
+        }
+        .legend-period .legend-color-box { background-color: #c026d3; }
+        .legend-fertile .legend-color-box { background-color: #6d28d9; }
+        .legend-ovulation .legend-color-box { background-color: #a855f7; }
+        /* ---------------------- */
+
+        .cycle-status-info {
+            background-color: #1a101f;
+            border: 2px solid #3b0764;
+            padding: 10px;
+            font-size: 0.9em; /* Slightly smaller status text */
+        }
+        .cycle-status-info p {
+            margin: 5px 0; /* Reduced paragraph margins */
+        }
+        /* --- Move Garden Styles --- */
+        .cycle-garden-section {
+            text-align: center; /* Center content */
+            margin-top: 10px; /* Space above garden section */
+        }
+        .cycle-garden {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 1px;
+            width: 80px; /* Smaller garden */
+            height: 80px;
+            margin: 5px auto 0 auto; /* Center, add top/bottom margin */
+            border: 2px solid #3b0764;
+            background-color: #1a101f;
+        }
+        .garden-explanation {
+             font-size: 0.75em;
+             margin-top: 5px;
+             color: #c084fc;
+             font-style: italic;
+        }
+        .garden-pixel {
+            width: 100%;
+            height: 100%;
+        }
+        .sky { background-color: #3a2d4a; }
+        .soil { background-color: #4a2e1d; }
+        .stem { background-color: #22c55e; }
+        .petal { background-color: #f472b6; }
+        .sun { background-color: #facc15; }
+        /* ------------------------- */
+        .data-section {
+             margin-top: 15px;
+             padding-top: 10px;
+             border-top: 1px solid #3b0764;
+        }
+        .period-dates-list {
+             max-height: 150px; /* Increased height */
+             overflow-y: auto;
+             background-color: #1a101f;
+             border: 1px solid #3b0764;
+             padding: 5px;
+             font-size: 0.8em;
+        }
+        .period-dates-list p {
+             margin: 3px 0;
+        }
+        .period-date-entry {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 3px 0;
+            border-bottom: 1px dotted #3b0764;
+        }
+        .period-date-entry:last-child {
+            border-bottom: none;
+        }
+        .period-date-entry button {
+    padding: 3px 6px; /* Smaller padding for inline buttons */
+    font-size: 7px; /* Smaller font */
+    margin-left: 5px; /* Space between buttons */
+}
+        /* ------------------------------- */
+
+         /* Modal Styles */
+        .modal {
+            display: none; /* Hidden by default */
+            position: fixed; /* Stay in place */
+            z-index: 1001; /* Sit on top */
+            left: 0;
+            top: 0;
+            width: 100%; /* Full width */
+            height: 100%; /* Full height */
+            overflow: auto; /* Enable scroll if needed */
+            background-color: rgba(0,0,0,0.7); /* Black w/ opacity */
+        }
+        .modal-content {
+            background-color: #2a1a3d;
+            margin: 10% auto; /* 10% from the top and centered */
+            padding: 15px;
+            border: 4px solid #3b0764;
+            box-shadow: 6px 6px 0px #3b0764;
+            width: 80%; /* Could be more or less, depending on screen size */
+            max-width: 400px;
+            font-size: 9px;
+        }
+        .modal-content label {
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+        .modal-content input, .modal-content button {
+            font-size: 9px;
+            padding: 5px;
+            margin-top: 5px;
+        }
+        .modal-content h2 {
+             font-size: 1em;
+             margin-top: 0;
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close:hover,
+        .close:focus {
+            color: #e9d5ff;
+        }
+        /* ------------------------------- */
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Pixel Period Palace</h1>
+
+        <!-- Cycle Tracking Section -->
+        <div class="cycle-section">
+            <div class="cycle-inputs-status">
+                <h2>Cycle Tracker</h2>
+                <label for="new-period-date">Add Period Start Date:</label>
+                <input type="date" id="new-period-date"> <!-- Native date picker -->
+                <label for="new-period-length">Period Length (days):</label>
+                <!-- --- Updated Input Field --- -->
+                <input type="number" id="new-period-length" min="1" max="20" value="5">
+                <!-- ------------------------- -->
+                <button id="add-period-button">Add Date</button>
+
+                <div class="cycle-status-info">
+                    <h2>Today's Status</h2>
+                    <div id="status-info">Loading cycle data...</div>
+                    <!-- Garden moved out of here -->
+                </div>
+            </div>
+
+            <div class="calendar-container">
+                <!-- Calendar Header Row Moved Here -->
+                <div class="calendar-header-row">
+                    <button id="prev-month">< Prev</button>
+                    <span id="calendar-header">Month<br>Year</span> <!-- Line break added -->
+                    <button id="next-month">Next ></button>
+                </div>
+                <!-- Calendar Grid -->
+                <div id="calendar" class="calendar-grid">
+                    <!-- Calendar will be generated by Python -->
+                </div>
+                <!-- Calendar Legend -->
+                <div class="calendar-legend">
+                    <span class="legend-item legend-period"><span class="legend-color-box"></span>Period</span>
+                    <span class="legend-item legend-fertile"><span class="legend-color-box"></span>Fertile</span>
+                    <span class="legend-item legend-ovulation"><span class="legend-color-box"></span>Ovulation</span>
+                </div>
+                <!-- Cycle Garden Moved Here -->
+                <div class="cycle-garden-section">
+                     <h2 style="font-size: 0.9em; margin: 10px 0 5px 0; border-bottom: none;">Cycle Garden</h2>
+                     <div id="pixel-garden" class="cycle-garden"></div>
+                     <div id="garden-explanation" class="garden-explanation">Visualizes your cycle phase.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Management Section -->
+        <div class="data-section">
+            <h2>Stored Period Dates</h2>
+            <div id="period-dates-container" class="period-dates-list">
+                <p>No dates added yet.</p>
+            </div>
+            <button id="clear-data-button">Clear All Data</button>
+        </div>
+
+        <!-- AI Assistant Section -->
+        <div class="ai-section">
+            <h2>AI Cycle Assistant</h2>
+
+            <label for="question-input">Ask your question:</label>
+            <textarea id="question-input" placeholder="e.g., Why do I feel bloated before my period?"></textarea>
+
+            <button id="ask-button">Ask Gemini</button>
+
+            <label>Quick Insights:</label>
+            <div class="quick-buttons">
+                <button id="tip-menstrual">Menstrual Tip</button>
+                <button id="tip-ovulation">Ovulation Tip</button>
+                <button id="tip-luteal">Luteal Tip</button>
+                <button id="meal-idea">Cycle Meal</button>
+                <button id="analyze-symptoms">Analyze Symptoms</button>
+                <!-- --- Smaller Font Button --- -->
+                <button id="predict-next">Predict Next Period</button>
+                <!-- ------------------------- -->
+            </div>
+
+            <label for="response-output">Response:</label>
+            <div id="response-output" class="response-area">Response will appear here...</div>
+        </div>
+
+        <div class="status-bar" id="status-bar">Status: Ready</div>
+    </div>
+
+     <!-- Edit Period Modal -->
+    <div id="edit-period-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Edit Period</h2>
+            <p>Editing period starting on: <span id="edit-period-date-display"></span></p>
+            <input type="hidden" id="edit-period-original-date">
+            <label for="edit-period-length">Period Length (days):</label>
+            <input type="number" id="edit-period-length" min="1" max="20">
+            <br>
+            <button id="save-period-edit">Save Changes</button>
+            <button id="delete-period" style="background-color: #dc2626;">Delete Period</button>
+        </div>
+    </div>
+
+    <!-- PyScript Configuration -->
+    <py-config>
+        # packages = []
+    </py-config>
+
+    <script>
+        // --- JavaScript Function to Call Gemini API ---
+        const GEMINI_API_KEY = "AIzaSyBW-kSxEKtklEgyYoGrtY0tHi3EHGCXV-o";
+
+        window.callGeminiAPI = async function(prompt) {
+            const statusElement = document.getElementById("status-bar");
+            statusElement.innerText = "Status: Asking Gemini (JS)...";
+            console.log("Calling Gemini API with prompt:", prompt);
+
+            const model = "gemini-1.5-flash";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`;
+
+            const payload = {
+                contents: [{
+                    parts: [{
+                        text: prompt // Full prompt is built in Python
+                    }]
+                }]
+            };
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    console.error("Gemini API Error Response:", errorData);
+                    throw new Error(`API request failed with status ${response.status}: ${errorData.error?.message || 'Unknown error'}`);
+                }
+
+                const result = await response.json();
+                console.log("Gemini API Response:", result);
+
+                if (result.candidates && result.candidates.length > 0 && result.candidates[0].content.parts.length > 0) {
+                    statusElement.innerText = "Status: Response received (JS)";
+                    return result.candidates[0].content.parts[0].text;
+                } else {
+                    console.warn("API response was successful but content was empty or unexpected:", result);
+                    statusElement.innerText = "Status: Empty response (JS)";
+                    return "Sorry, I couldn't generate a response based on that. Please try rephrasing.";
+                }
+            } catch (error) {
+                console.error("Gemini API Error (JS):", error);
+                statusElement.innerText = "Status: Error occurred (JS)";
+                return `Error: Could not connect to the AI assistant. Details: ${error.message}`;
+            }
+        };
+
+        // --- Simple JS Helper for Messages ---
+        window.showMessage = function(text) {
+             const statusElement = document.getElementById("status-bar");
+             statusElement.innerText = `Status: ${text}`;
+             console.log(text);
+        }
+
+         // --- Modal Handling ---
+        const modal = document.getElementById("edit-period-modal");
+        const span = document.getElementsByClassName("close")[0];
+        span.onclick = function() { modal.style.display = "none"; }
+        window.onclick = function(event) {
+            if (event.target == modal) { modal.style.display = "none"; }
+        }
+        // Expose modal functions to Python if needed
+        window.openEditModal = function(dateStr, length) {
+            document.getElementById("edit-period-date-display").innerText = dateStr;
+            document.getElementById("edit-period-original-date").value = dateStr;
+            document.getElementById("edit-period-length").value = length;
+            modal.style.display = "block";
+        }
+        window.closeEditModal = function() {
+            modal.style.display = "none";
+        }
+        // ---------------------
+    </script>
+
+    <!-- PyScript Code -->
+    <script type="py">
+        import js
+        import json
+        from datetime import datetime, timedelta
+        import asyncio
+        from pyscript import document, when # Removed 'create'
+
+        # --- Configuration ---
+        DEFAULT_PERIOD_LENGTH = 5
+        DEFAULT_LUTEAL_PHASE_LENGTH = 14
+        MIN_CYCLES_FOR_PREDICTION = 3
+
+        # --- DOM Elements ---
+        # Cycle Tracker Elements
+        new_period_date_input = document.getElementById("new-period-date")
+        new_period_length_input = document.getElementById("new-period-length")
+        add_period_button = document.getElementById("add-period-button")
+        status_info_div = document.getElementById("status-info")
+        # Calendar Elements (updated references)
+        calendar_element = document.getElementById("calendar")
+        calendar_header_span = document.getElementById("calendar-header") # Still needed for text update
+        prev_month_button = document.getElementById("prev-month")
+        next_month_button = document.getElementById("next-month")
+        period_dates_container = document.getElementById("period-dates-container")
+        clear_data_button = document.getElementById("clear-data-button")
+
+        # --- Moved Garden Elements ---
+        pixel_garden_div = document.getElementById("pixel-garden")
+        garden_explanation_div = document.getElementById("garden-explanation")
+        # --------------------------
+
+        # AI Elements
+        question_input = document.getElementById("question-input")
+        ask_button = document.getElementById("ask-button")
+        response_output = document.getElementById("response-output")
+        status_bar = document.getElementById("status-bar")
+        # Predict Button Element
+        predict_next_button = document.getElementById("predict-next")
+
+        # Modal Elements
+        edit_period_modal = document.getElementById("edit-period-modal")
+        edit_period_date_display = document.getElementById("edit-period-date-display")
+        edit_period_original_date_input = document.getElementById("edit-period-original-date")
+        edit_period_length_input = document.getElementById("edit-period-length")
+        save_period_edit_button = document.getElementById("save-period-edit")
+        delete_period_button = document.getElementById("delete-period")
+
+
+        # --- Data Storage (using browser's localStorage) ---
+        def get_cycle_data():
+            """Retrieves cycle data (start dates and lengths) from localStorage."""
+            data = js.localStorage.getItem('period_data_v3') # New key for updated structure
+            # --- FIX: Corrected the incomplete if statement ---
+            # if   # Check if data is not None or empty string  <-- This was the bad line
+            if data:  # Check if data is not None or empty string  <-- This is the fix
+                try:
+                    # Parse JSON. Data is now a list of [date_string, length]
+                    raw_data = json.loads(data)
+                    parsed_data = []
+                    # for item in raw_:  # This line also had a typo
+                    for item in raw_data:  # Fixed variable name from 'raw_' to 'raw_data'
+                        if isinstance(item, list) and len(item) == 2:
+                            date_str, length = item
+                            parsed_data.append((datetime.fromisoformat(date_str), int(length)))
+                        else:
+                            # Handle old format (just date strings) if necessary for backward compatibility
+                            # This part can be removed later if not needed
+                            print(f"Warning: Unexpected data format encountered: {item}")
+                    return sorted(parsed_data, key=lambda x: x[0]) # Sort by date
+                except (json.JSONDecodeError, TypeError, ValueError) as e:
+                    # Handle potential errors in parsing or conversion
+                    print(f"Error loading cycle  {e}")
+                    js.localStorage.removeItem('period_data_v3') # Clear corrupted data
+                    return []
+            return [] # Return empty list if no data or data is invalid
+
+        def save_cycle_data(data):
+            """Saves cycle data (start dates and lengths) to localStorage."""
+            # Convert datetime objects and lengths to a serializable format [[date_string, length], ...]
+            serializable_data = [[d.isoformat(), length] for d, length in data]
+            js.localStorage.setItem('period_data_v3', json.dumps(serializable_data))
+
+
+        def clear_cycle_data():
+            """Clears all cycle data from localStorage."""
+            js.localStorage.removeItem('period_data_v3')
+            js.localStorage.removeItem('symptom_data_v2') # Clear symptoms too if they exist
+            js.showMessage("All cycle data cleared.")
+            render_all()
+
+        # --- Cycle State & Prediction Logic ---
+        class CycleInfo:
+            def __init__(self):
+                # self.period_dates is now a list of tuples: (datetime_start, length_in_days)
+                self.period_data = get_cycle_data()
+                self.today = datetime.now().date()
+                self.cycle_day = None
+                self.phase = "Unknown"
+                self.avg_cycle_length = 28
+                self.next_predicted_period = None
+
+                if not self.period_data:  # Fixed variable name from 'period_' to 'period_data'
+                    return
+
+                last_period_start, last_period_length = self.period_data[-1]
+                last_period_start_date = last_period_start.date()
+                # Check if today is still within the last recorded period
+                if last_period_start_date <= self.today < last_period_start_date + timedelta(days=last_period_length):
+                    self.cycle_day = (self.today - last_period_start_date).days + 1
+                elif self.today >= last_period_start_date + timedelta(days=last_period_length):
+                     # If the period is over, calculate cycle day relative to the end of the last period
+                     self.cycle_day = (self.today - (last_period_start_date + timedelta(days=last_period_length))).days + 1 + last_period_length
+                else:
+                    # Today is before the last recorded period (shouldn't happen normally)
+                    self.cycle_day = None
+
+                cycle_lengths = []
+                if len(self.period_data) > 1:
+                    for i in range(len(self.period_data) - 1):
+                        current_start = self.period_data[i][0]
+                        next_start = self.period_data[i+1][0]
+                        length = (next_start - current_start).days
+                        # Filter out unrealistic cycle lengths
+                        if 15 < length < 60:
+                            cycle_lengths.append(length)
+
+                if len(cycle_lengths) >= MIN_CYCLES_FOR_PREDICTION:
+                    # Calculate average and round to nearest integer
+                    self.avg_cycle_length = int(round(sum(cycle_lengths) / len(cycle_lengths)))
+
+                # Determine phase based on cycle day and average length
+                if self.cycle_day is not None:
+                    if 1 <= self.cycle_day <= 5: # Assuming max 5 day period for display
+                        self.phase = "Menstrual Phase"
+                    elif 6 <= self.cycle_day <= self.avg_cycle_length - DEFAULT_LUTEAL_PHASE_LENGTH - 3:
+                        self.phase = "Follicular Phase"
+                    elif self.avg_cycle_length - DEFAULT_LUTEAL_PHASE_LENGTH - 2 <= self.cycle_day <= self.avg_cycle_length - DEFAULT_LUTEAL_PHASE_LENGTH + 1:
+                        self.phase = "Ovulation Window"
+                    elif self.cycle_day > self.avg_cycle_length:
+                         # If cycle day exceeds average, assume new cycle or data needs update
+                         self.phase = "Unknown / New Cycle?"
+                    else:
+                        self.phase = "Luteal Phase"
+
+                # Predict next period
+                if self.period_data:  # Fixed variable name
+                    self.next_predicted_period = self.period_data[-1][0] + timedelta(days=self.avg_cycle_length)
+
+
+            def get_predictions(self, num_predictions=3):
+                """Gets predictions for the next few cycles."""
+                predictions = []
+                if not self.period_data:  # Fixed variable name
+                    return predictions
+                last_known_start, last_known_length = self.period_data[-1]
+                for i in range(num_predictions):
+                    next_period_start = last_known_start + timedelta(days=self.avg_cycle_length * (i + 1))
+                    ovulation_date = next_period_start - timedelta(days=DEFAULT_LUTEAL_PHASE_LENGTH)
+                    predictions.append({
+                        "period_start": next_period_start,
+                        "period_end": next_period_start + timedelta(days=last_known_length - 1), # Use last known length
+                        "fertile_start": ovulation_date - timedelta(days=5), # Fertile window ~6 days
+                        "fertile_end": ovulation_date + timedelta(days=1),
+                        "ovulation_date": ovulation_date
+                    })
+                return predictions
+
+
+        # --- Calendar State ---
+        class CalendarState:
+            def __init__(self):
+                now = datetime.now()
+                self.display_year = now.year
+                self.display_month = now.month
+
+            def change_month(self, delta):
+                """Changes the displayed month."""
+                self.display_month += delta
+                if self.display_month > 12:
+                    self.display_month = 1
+                    self.display_year += 1
+                elif self.display_month < 1:
+                    self.display_month = 12
+                    self.display_year -= 1
+
+        calendar_state = CalendarState()
+
+        # --- Helper Function to Create DOM Elements (replacement for pyscript.create) ---
+        def create_element(tag_name, text_content=None, classes=None):
+            """Creates a new DOM element."""
+            element = js.document.createElement(tag_name)
+            if text_content is not None:
+                element.textContent = str(text_content)
+            if classes:
+                if isinstance(classes, str):
+                    # If classes is a string, split it by spaces to get a list
+                    classes = classes.split()
+                for cls in classes:
+                    element.classList.add(cls)
+            return element
+
+
+        # --- UI RENDERING ---
+        def render_calendar():
+            """Renders the calendar grid."""
+            # Clear the calendar container
+            calendar_element.innerHTML = ""
+            year = calendar_state.display_year
+            month = calendar_state.display_month
+            # Update the calendar header text (now managed by JS buttons)
+            # --- Line Break Format ---
+            header_date = datetime(year, month, 1)
+            calendar_header_span.innerHTML = header_date.strftime("%B<br>%Y")
+            # -----------------------
+
+            # Get cycle information and predictions for marking the calendar
+            cycle_info = CycleInfo()
+            predictions = cycle_info.get_predictions()
+
+            # --- Render Day Headers (Su, Mo, Tu, ...) ---
+            day_names = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
+            for name in day_names:
+                # Create a div for the header
+                header_div = create_element("div", name, "calendar-day-header")
+                # Append the header div to the calendar container
+                calendar_element.appendChild(header_div)
+
+            # --- Render Calendar Days ---
+            # Calculate the first day of the month and the number of days
+            first_day_of_month = datetime(year, month, 1)
+            # weekday() returns 0=Monday, 6=Sunday. Adjust for 0=Sunday start.
+            start_weekday = (first_day_of_month.weekday() + 1) % 7
+
+            # Calculate the number of days in the month
+            if month == 12:
+                next_month_date = datetime(year + 1, 1, 1)
+            else:
+                next_month_date = datetime(year, month + 1, 1)
+            num_days_in_month = (next_month_date - first_day_of_month).days
+
+            # --- Render Empty Cells for Days Before the 1st ---
+            for _ in range(start_weekday):
+                # Create a div for an empty day cell
+                day_div = create_element("div", None, "calendar-day other-month")
+                # Append the empty day div to the calendar container
+                calendar_element.appendChild(day_div)
+
+            # --- Render Cells for Each Day of the Month ---
+            for day_num in range(1, num_days_in_month + 1):
+                day_date = datetime(year, month, day_num).date()
+                # Create a div for the day cell
+                day_div = create_element("div", str(day_num), "calendar-day")
+
+                # --- Highlight Today ---
+                if day_date == cycle_info.today:
+                    day_div.classList.add("today")
+
+                # --- Check for Actual Logged Period Dates ---
+                is_period_day = False
+                period_start_date_for_day = None
+                # for period_start_dt, period_length in cycle_info.period_: # Typo in variable name
+                for period_start_dt, period_length in cycle_info.period_data: # Fixed variable name
+                     period_start_date = period_start_dt.date()
+                     period_end_date = period_start_date + timedelta(days=period_length - 1)
+                     if period_start_date <= day_date <= period_end_date:
+                         day_div.classList.add("period")
+                         is_period_day = True
+                         period_start_date_for_day = period_start_date # Store for editing
+                         break # Stop checking once we know it's a period day
+
+                # --- Check for Predicted Dates ---
+                # Apply styles in a specific order: fertile first, then ovulation
+                # This ensures ovulation (if it falls on a fertile day) is drawn last and appears on top
+                is_fertile_day = False
+                is_ovulation_day = False
+                if not is_period_day: # Only check predictions if it's not an actual period day
+                    for pred in predictions:
+                        # Check for predicted fertile window
+                        if pred["fertile_start"].date() <= day_date <= pred["fertile_end"].date():
+                            is_fertile_day = True
+                        # Check for predicted ovulation day
+                        if day_date == pred["ovulation_date"].date():
+                            is_ovulation_day = True
+
+                    # Apply classes based on priority (ovulation overrides fertile)
+                    if is_fertile_day:
+                        day_div.classList.add("fertile")
+                    if is_ovulation_day:
+                        day_div.classList.add("ovulation") # This will override fertile if both are true
+
+
+                # --- Make period days editable ---
+                if is_period_day and period_start_date_for_day:
+                     # Add a class to indicate it's editable
+                     day_div.classList.add("editable")
+                     # Store the start date as a data attribute for the click handler
+                     day_div.setAttribute("data-period-start", period_start_date_for_day.isoformat())
+                     # The click handler will be attached dynamically or via event delegation
+
+
+                # Append the day div to the calendar container
+                calendar_element.appendChild(day_div)
+
+             # --- Attach click handlers for editable days (using event delegation) ---
+            def handle_calendar_day_click(event):
+                 target = event.target
+                 # Check if the clicked element is a calendar day and is editable
+                 if "calendar-day" in target.classList and "editable" in target.classList:
+                     period_start_iso = target.getAttribute("data-period-start")
+                     if period_start_iso:
+                         try:
+                             period_start_date = datetime.fromisoformat(period_start_iso).date()
+                             # Find the length for this start date
+                             period_length = DEFAULT_PERIOD_LENGTH # Default fallback
+                             for start_dt, length in get_cycle_data():
+                                 if start_dt.date() == period_start_date:
+                                     period_length = length
+                                     break
+                             # Call the JS function to open the modal
+                             js.openEditModal(period_start_iso, period_length)
+                         except ValueError as e:
+                             print(f"Error parsing date for edit: {e}")
+
+            # Attach the listener to the calendar container (event delegation)
+            calendar_element.onclick = handle_calendar_day_click
+
+        def render_status():
+            """Renders the current cycle status."""
+            cycle_info = CycleInfo()
+            # if not cycle_info.period_: # Typo in variable name
+            if not cycle_info.period_data: # Fixed variable name
+                status_info_div.innerHTML = "<p>Add a period date to get started!</p>"
+                render_pixel_garden("Unknown")
+                return
+
+            # Build the HTML string for status information
+            status_html = f"<p><strong>Current Cycle Day:</strong> {cycle_info.cycle_day if cycle_info.cycle_day else 'N/A'}</p>"
+            status_html += f"<p><strong>Estimated Phase:</strong> {cycle_info.phase}</p>"
+            if cycle_info.next_predicted_period:
+                days_until = (cycle_info.next_predicted_period.date() - cycle_info.today).days
+                # Indicate if the period is in the future or was expected in the past
+                if days_until >= 0:
+                    status_html += f"<p><strong>Next Period Est:</strong> {cycle_info.next_predicted_period.strftime('%b %d, %Y')} (in {days_until} days)</p>"
+                else:
+                    status_html += f"<p><strong>Next Period Est:</strong> Was {cycle_info.next_predicted_period.strftime('%b %d, %Y')} ({abs(days_until)} days ago)</p>"
+
+            status_html += f"<p><strong>Avg. Cycle Length:</strong> {cycle_info.avg_cycle_length} days</p>"
+            # Update the status info div
+            status_info_div.innerHTML = status_html
+            # Render the pixel garden based on the current phase (garden elements are now in the calendar section)
+            render_pixel_garden(cycle_info.phase)
+
+        def render_pixel_garden(phase):
+            """Renders the pixel garden based on the cycle phase and updates explanation."""
+            # Clear the garden container
+            pixel_garden_div.innerHTML = ""
+            # Initialize a 5x5 grid representing the garden
+            garden = [['sky'] * 5 for _ in range(5)]
+            # Define the bottom row as soil
+            for i in range(5):
+                garden[4][i] = 'soil'
+
+            explanation = "Visualizes your cycle phase."
+            # Update the grid and explanation based on the cycle phase
+            if phase == "Menstrual Phase":
+                # Plant is resting
+                explanation = "Menstrual Phase: Resting time. The garden is quiet."
+            elif phase == "Follicular Phase":
+                # Stem starts growing
+                garden[3][2] = 'stem'
+                explanation = "Follicular Phase: Growth begins. A green stem emerges."
+            elif phase == "Ovulation Window":
+                # Stem grows, flower bud appears
+                garden[3][2] = 'stem'
+                garden[2][2] = 'stem'
+                garden[1][2] = 'petal' # Bud
+                explanation = "Ovulation Window: Peak energy. A flower bud forms."
+            elif phase.startswith("Luteal"):
+                # Flower blooms
+                garden[3][2] = 'stem'
+                garden[2][2] = 'stem'
+                garden[1][1] = 'petal' # Petals around the center
+                garden[1][2] = 'petal'
+                garden[1][3] = 'petal'
+                garden[0][2] = 'sun' # Sun for energy
+                explanation = "Luteal Phase: Bloom time. The flower opens, nourished by the sun."
+            else: # Unknown / New Cycle?
+                 explanation = "Unknown Phase: Cycle data may need updating."
+
+            # Create and append div elements for each pixel in the grid
+            for row in garden:
+                for pixel_type in row:
+                    # Create a div for the pixel
+                    pixel_div = create_element("div", None, f"garden-pixel {pixel_type}")
+                    # Append the pixel div to the garden container
+                    pixel_garden_div.appendChild(pixel_div)
+
+            # Update the explanation text
+            garden_explanation_div.innerText = explanation
+
+        def render_period_dates():
+            """Renders the list of stored period dates."""
+            data = get_cycle_data() # Get data as list of (datetime, length) tuples
+            # if not :  # Incomplete check
+            if not data:  # Fixed check
+                # If no dates, show a message
+                period_dates_container.innerHTML = "<p>No dates added yet.</p>"
+                return
+            # Start building the HTML list
+            html = "<p><strong>Stored Periods (newest first):</strong></p>"
+            # Iterate through dates in reverse order (newest first)
+            for period_start_dt, length in reversed(data):
+                period_start_str = period_start_dt.strftime('%Y-%m-%d')
+                period_end_dt = period_start_dt + timedelta(days=length - 1)
+                period_end_str = period_end_dt.strftime('%Y-%m-%d')
+                # Add each date entry with edit and delete buttons
+                html += (
+                    f'<div class="period-date-entry">'
+                    f'<span>{period_start_str} to {period_end_str} ({length} days)</span>'
+                    f'<div>'
+                    f'<button class="edit-date-btn" data-date="{period_start_str}" data-length="{length}">Edit</button>'
+                    f'<button class="delete-date-btn" data-date="{period_start_str}" style="background-color: #dc2626;">Del</button>'
+                    f'</div>'
+                    f'</div>'
+                )
+            # Update the container
+            period_dates_container.innerHTML = html
+
+            # --- Attach event handlers for the dynamic buttons ---
+            # Find all edit buttons and attach handlers
+            edit_buttons = js.document.querySelectorAll(".edit-date-btn")
+            for btn in edit_buttons:
+                 def make_edit_handler(date_str, length):
+                     def handler(e):
+                         js.openEditModal(date_str, length)
+                     return handler
+                 date_attr = btn.getAttribute("data-date")
+                 length_attr = btn.getAttribute("data-length")
+                 if date_attr and length_attr:
+                     try:
+                         btn.onclick = make_edit_handler(date_attr, int(length_attr))
+                     except ValueError:
+                         print(f"Error parsing length for button: {length_attr}")
+
+            # Find all delete buttons and attach handlers
+            delete_buttons = js.document.querySelectorAll(".delete-date-btn")
+            for btn in delete_buttons:
+                 def make_delete_handler(date_str):
+                     def handler(e):
+                         handle_delete_date_click(date_str)
+                     return handler
+                 date_attr = btn.getAttribute("data-date")
+                 if date_attr:
+                     btn.onclick = make_delete_handler(date_attr)
+            # ------------------------------------------------------
+
+
+        def render_all():
+            """Renders all dynamic parts of the UI."""
+            render_calendar()   # Re-render the calendar
+            render_status()     # Re-render the status info (which calls render_pixel_garden)
+            render_period_dates() # Re-render the stored dates list
+
+        # --- Helper Functions ---
+        def update_status(message):
+            """Updates the status bar message."""
+            status_bar.innerText = f"Status: {message}"
+
+        def display_response(response_text):
+            """Displays the response in the output area."""
+            response_output.innerText = response_text
+
+        # --- Event Handlers ---
+        @when("click", "#add-period-button")
+        def handle_add_period_click(event):
+            """Handles adding a new period date."""
+            # Get the date string from the input field
+            date_str = new_period_date_input.value
+            length_str = new_period_length_input.value
+            # Validate that a date was selected
+            if not date_str:
+                js.showMessage("Please select a start date.")
+                return
+            if not length_str:
+                 js.showMessage("Please enter a period length.")
+                 return
+            try:
+                # Convert the ISO date string to a Python date object
+                new_date = datetime.fromisoformat(date_str).date()
+                new_length = int(length_str)
+                if new_length < 1 or new_length > 20:
+                    raise ValueError("Length must be between 1 and 20.")
+            except ValueError as ve:
+                # Handle invalid date format or length
+                js.showMessage(f"Invalid input: {ve}")
+                return
+
+            # Get the current list of period data
+            period_data = get_cycle_data() # List of (datetime, length) tuples
+            # Check for duplicates (same start date)
+            if any(d.date() == new_date for d, _ in period_data):
+                js.showMessage("A period starting on this date has already been added.")
+                return
+
+            # Add the new period data (as a datetime object at midnight, and the length)
+            period_data.append((datetime.combine(new_date, datetime.min.time()), new_length))
+            # Save the updated list
+            save_cycle_data(period_data)
+            # Show a confirmation message
+            js.showMessage(f"Added period: {new_date.strftime('%Y-%m-%d')} ({new_length} days)")
+            # Clear the input fields
+            # new_period_date_input.value = "" # Keep date for convenience
+            new_period_length_input.value = str(DEFAULT_PERIOD_LENGTH)
+            # Re-render the UI to reflect the change
+            render_all()
+
+        @when("click", "#prev-month")
+        def handle_prev_month_click(event):
+            """Handles previous month button click."""
+            # Change the calendar state to the previous month
+            calendar_state.change_month(-1)
+            # Update the header text and re-render the calendar
+            header_date = datetime(calendar_state.display_year, calendar_state.display_month, 1)
+            # --- Line Break Format ---
+            calendar_header_span.innerHTML = header_date.strftime("%B<br>%Y")
+            # -----------------------
+            render_calendar() # Re-render calendar for new month
+
+        @when("click", "#next-month")
+        def handle_next_month_click(event):
+            """Handles next month button click."""
+            # Change the calendar state to the next month
+            calendar_state.change_month(1)
+            # Update the header text and re-render the calendar
+            header_date = datetime(calendar_state.display_year, calendar_state.display_month, 1)
+            # --- Line Break Format ---
+            calendar_header_span.innerHTML = header_date.strftime("%B<br>%Y")
+            # -----------------------
+            render_calendar() # Re-render calendar for new month
+
+        @when("click", "#clear-data-button")
+        def handle_clear_data_click(event):
+            """Handles clearing all data."""
+            # Show a confirmation dialog to the user
+            if js.confirm("Are you sure you want to clear ALL stored period data? This cannot be undone."):
+                # If user confirms, call the clear function
+                clear_cycle_data() # This calls render_all()
+
+
+         # --- Modal Event Handlers ---
+        @when("click", "#save-period-edit")
+        def handle_save_period_edit_click(event):
+            """Handles saving changes from the edit modal."""
+            original_date_str = edit_period_original_date_input.value
+            length_str = edit_period_length_input.value
+
+            if not original_date_str or not length_str:
+                js.showMessage("Error: Missing data for edit.")
+                return
+
+            try:
+                original_date = datetime.fromisoformat(original_date_str).date()
+                new_length = int(length_str)
+                if new_length < 1 or new_length > 20:
+                    raise ValueError("Length must be between 1 and 20.")
+            except ValueError as ve:
+                js.showMessage(f"Invalid input for edit: {ve}")
+                return
+
+            period_data = get_cycle_data()
+            updated_data = []
+            found = False
+            for start_dt, old_length in period_data:
+                if start_dt.date() == original_date:
+                    # Update the length for this entry
+                    updated_data.append((start_dt, new_length))
+                    found = True
+                    js.showMessage(f"Updated period starting {original_date}: {new_length} days")
+                else:
+                    updated_data.append((start_dt, old_length))
+
+            if not found:
+                js.showMessage("Error: Period start date not found for edit.")
+                return
+
+            save_cycle_data(updated_data)
+            js.closeEditModal()
+            render_all()
+
+        @when("click", "#delete-period")
+        def handle_delete_period_click(event):
+            """Handles deleting a period from the edit modal."""
+            original_date_str = edit_period_original_date_input.value
+
+            if not original_date_str:
+                js.showMessage("Error: Missing date for deletion.")
+                return
+
+            try:
+                original_date = datetime.fromisoformat(original_date_str).date()
+            except ValueError:
+                js.showMessage("Error: Invalid date format for deletion.")
+                return
+
+            period_data = get_cycle_data()
+            filtered_data = [(start_dt, length) for start_dt, length in period_data if start_dt.date() != original_date]
+
+            if len(filtered_data) == len(period_data):
+                js.showMessage("Error: Period start date not found for deletion.")
+                return
+
+            save_cycle_data(filtered_data)
+            js.showMessage(f"Deleted period starting {original_date}")
+            js.closeEditModal()
+            render_all()
+
+         # --- Handler for delete button in the list ---
+        def handle_delete_date_click(date_str):
+             """Handles deleting a period directly from the list view."""
+             if not js.confirm(f"Are you sure you want to delete the period starting on {date_str}?"):
+                 return
+             try:
+                 date_to_delete = datetime.fromisoformat(date_str).date()
+             except ValueError:
+                 js.showMessage("Error: Invalid date format for deletion.")
+                 return
+
+             period_data = get_cycle_data()
+             filtered_data = [(start_dt, length) for start_dt, length in period_data if start_dt.date() != date_to_delete]
+
+             if len(filtered_data) == len(period_data):
+                 js.showMessage("Error: Period start date not found for deletion.")
+                 return
+
+             save_cycle_data(filtered_data)
+             js.showMessage(f"Deleted period starting {date_to_delete}")
+             render_all()
+
+        # -----------------------------------------
+
+        @when("click", "#ask-button")
+        async def handle_ask_click(event):
+            """Handles the 'Ask Gemini' button click."""
+            # Get the user's question from the input field
+            question = question_input.value.strip()
+            # Validate that a question was entered
+            if not question:
+                update_status("Error: Please enter a question.")
+                display_response("Please enter a question.")
+                return
+
+            # Update UI to show processing state
+            update_status("Asking Gemini (Py -> JS)...")
+            display_response("Thinking...")
+            ask_button.disabled = True # Disable the button to prevent multiple clicks
+
+            try:
+                # Get current cycle information to provide context
+                cycle_info = CycleInfo()
+                # Build a context string if cycle data exists
+                context = ""
+                if cycle_info.cycle_day:
+                    context = f" (Currently on day {cycle_info.cycle_day} of the {cycle_info.phase}, with an average cycle length of {cycle_info.avg_cycle_length} days)"
+
+                # Construct the full prompt for the AI, including context
+                full_prompt = (
+                    f"You are a helpful and informative AI assistant focused on women's health, "
+                    f"specifically menstrual cycles. Provide accurate, safe, and supportive information. "
+                    f"Always encourage consulting a healthcare professional for personal medical advice. "
+                    f"User context: {context}. "
+                    f"\n\nUser's question: {question}"
+                )
+                # Call the JavaScript function to interact with the Gemini API
+                response_text = await js.callGeminiAPI(full_prompt)
+                # Display the AI's response
+                display_response(response_text)
+            except Exception as e:
+                # Handle any errors that occurred during the process
+                error_msg = f"An error occurred in Python handler: {e}"
+                display_response(error_msg)
+                update_status("Error occurred (Py)")
+                print(error_msg) # Log the error to the browser console
+            finally:
+                # Re-enable the button regardless of success or failure
+                ask_button.disabled = False
+
+        async def handle_quick_button(prompt, use_context=True):
+            """Generic handler for quick buttons."""
+            # Update UI to show processing state
+            update_status("Asking Gemini (Quick)...")
+            display_response("Thinking...")
+            # Disable all AI-related buttons to prevent multiple simultaneous requests
+            # Updated list to include predict_next_button
+            for btn_id in ["ask-button", "tip-menstrual", "tip-ovulation", "tip-luteal", "meal-idea", "analyze-symptoms", "predict-next"]:
+                 btn = document.getElementById(btn_id)
+                 if btn: btn.disabled = True
+
+            try:
+                cycle_info = CycleInfo()
+                full_prompt = prompt
+                # Add cycle context to the prompt if requested and data is available
+                if use_context and cycle_info.cycle_day:
+                     context = f" (Currently on day {cycle_info.cycle_day} of the {cycle_info.phase}, with an average cycle length of {cycle_info.avg_cycle_length} days)"
+                     full_prompt = f"User context: {context}. {prompt}"
+
+                # Call the JavaScript function to interact with the Gemini API
+                response_text = await js.callGeminiAPI(full_prompt)
+                # Display the AI's response
+                display_response(response_text)
+            except Exception as e:
+                # Handle any errors that occurred during the process
+                error_msg = f"An error occurred in quick button handler: {e}"
+                display_response(error_msg)
+                update_status("Error occurred (Quick)")
+                print(error_msg) # Log the error to the browser console
+            finally:
+                 # Re-enable all AI-related buttons
+                 # Updated list to include predict_next_button
+                for btn_id in ["ask-button", "tip-menstrual", "tip-ovulation", "tip-luteal", "meal-idea", "analyze-symptoms", "predict-next"]:
+                     btn = document.getElementById(btn_id)
+                     if btn: btn.disabled = False
+
+        # --- Specific Quick Button Handlers ---
+        @when("click", "#tip-menstrual")
+        async def tip_menstrual_click(event):
+            prompt = "Give me one short, actionable health tip for someone in their menstrual phase. Be encouraging and frame it like a retro game character."
+            await handle_quick_button(prompt)
+
+        @when("click", "#tip-ovulation")
+        async def tip_ovulation_click(event):
+             prompt = "Give me one short, actionable health tip for someone around ovulation. Be encouraging and frame it like a retro game character."
+             await handle_quick_button(prompt)
+
+        @when("click", "#tip-luteal")
+        async def tip_luteal_click(event):
+             prompt = "Give me one short, actionable health tip for someone in their luteal phase. Be encouraging and frame it like a retro game character."
+             await handle_quick_button(prompt)
+
+        @when("click", "#meal-idea")
+        async def meal_idea_click(event):
+             prompt = "Suggest one simple, healthy meal idea that might be particularly good during the luteal phase of the cycle. Frame it like a retro game character."
+             await handle_quick_button(prompt)
+
+        @when("click", "#analyze-symptoms")
+        async def analyze_symptoms_click(event):
+            # This is a placeholder. You could integrate symptom logging later.
+            prompt = "Act as a caring AI health assistant. Provide general advice on how cycle phases can affect mood and energy, and suggest gentle ways to manage common symptoms like bloating or irritability during different phases. Frame it like a retro game character."
+            await handle_quick_button(prompt)
+
+        @when("click", "#predict-next")
+        async def predict_next_click(event):
+            cycle_info = CycleInfo()
+            # Check if there is enough data to make a prediction
+            if not cycle_info.period_data or len(cycle_info.period_data) < MIN_CYCLES_FOR_PREDICTION:
+                 # If not enough data, ask the AI to explain why
+                 prompt = (
+                     f"Explain why at least {MIN_CYCLES_FOR_PREDICTION} cycle dates are needed to make a prediction. "
+                     f"Encourage the user to log more dates. Frame it like a helpful retro game character."
+                 )
+                 await handle_quick_button(prompt, use_context=False)
+                 return
+
+            # Get predictions for the next 2 cycles
+            predictions = cycle_info.get_predictions(2)
+            # Format the predictions into a string to display
+            pred_text = "Based on your average cycle length, here are the predicted dates:\n\n"
+            for i, pred in enumerate(predictions):
+                pred_text += (
+                    f"**Cycle {i+1} Prediction:**\n"
+                    f"  - Period Start: {pred['period_start'].strftime('%Y-%m-%d')}\n"
+                    f"  - Period End: {pred['period_end'].strftime('%Y-%m-%d')} (est. { (pred['period_end'] - pred['period_start']).days + 1 } days)\n"
+                    f"  - Ovulation: {pred['ovulation_date'].strftime('%Y-%m-%d')}\n\n"
+                )
+            # Display the formatted predictions directly
+            display_response(pred_text)
+            update_status("Prediction displayed.")
+
+
+        # --- Initialization ---
+        # Set the date input to today's date by default for convenience
+        today_str = datetime.now().date().isoformat()
+        new_period_date_input.value = today_str
+        new_period_length_input.value = str(DEFAULT_PERIOD_LENGTH)
+
+        # Perform the initial rendering of the UI components
+        render_all()
+        # Update the status bar to indicate the app is ready
+        update_status("Ready. Add dates, edit, or ask AI.")
+
+        # Print a message to the browser console to confirm initialization
+        print("Pixel Period Palace App (with edits/lengths/layout/guide/ovulation priority) initialized.")
+
+    </script>
+</body>
+</html>
