@@ -5,7 +5,7 @@ A simple period tracker web page with a pixel art look. I made it as a small per
 ## What it does
 
 - Enter cycle dates and see predicted upcoming dates on a calendar
-- Notes and simple recommendations based on the cycle phase
+- Pixel-chan, a cute local assistant with offline rule-based tips for cycle day, phase, symptoms, meals, and predictions — no API and no key needed
 - Dark purple pixel style, all in one HTML file
 
 ## Built with
