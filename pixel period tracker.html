@@ -513,7 +513,7 @@
 
         window.callGeminiAPI = async function(prompt) {
             const statusElement = document.getElementById("status-bar");
-            statusElement.innerText = "Status: Asking Gemini (JS)...";
+            if (!GEMINI_API_KEY || GEMINI_API_KEY === "GEMINI-API-KEY") { statusElement.innerText = "Status: AI not configured"; return "AI assistant is not configured yet. Add a valid Gemini API key in the code to enable it. Tracking and predictions still work offline."; }         statusElement.innerText = "Status: Asking Gemini (JS)...";
             console.log("Calling Gemini API with prompt:", prompt);
 
             const model = "gemini-1.5-flash";
