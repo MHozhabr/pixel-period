@@ -1280,10 +1280,7 @@ def show_local_reply(kind, question=""):
 @when("click", "#ask-button")
 async def handle_ask_click(event):
     question = question_input.value.strip()
-    if not question:
-        update_status("Please type a question for Pixel-chan first ♡")
-        display_response("Ask me about cramps, bloating, headache, mood, tiredness, acne, cravings, meals, fertility, or a late period ♡")
-        return
+    if not question: update_status("Please type a question for Pixel-chan first ♡"); display_response("Ask me about cramps, bloating, headache, mood, tiredness, acne, cravings, meals, fertility, or a late period ♡"); return
     show_local_reply("ask", question)
 
 @when("click", "#tip-menstrual")
@@ -1309,18 +1306,10 @@ async def analyze_symptoms_click(event):
 @when("click", "#predict-next")
 async def predict_next_click(event):
     cycle_info = CycleInfo()
-    if not cycle_info.period_data or len(cycle_info.period_data) < MIN_CYCLES_FOR_PREDICTION:
-        show_local_reply("predict")
-        update_status("Log more period dates for a prediction ♡")
-        return
+    if not cycle_info.period_data or len(cycle_info.period_data) < MIN_CYCLES_FOR_PREDICTION: show_local_reply("predict"); update_status("Log more period dates for a prediction ♡"); return
     predictions = cycle_info.get_predictions(2)
     lines = ["Pixel-chan prediction ♡", "", f"Based on your average cycle length ({cycle_info.avg_cycle_length} days), here are the estimated dates:", ""]
-    for i, pred in enumerate(predictions):
-        lines.append(f"Cycle {i+1} prediction:")
-        lines.append(f"  - Period start: {pred['period_start'].strftime('%Y-%m-%d')}")
-        lines.append(f"  - Period end: {pred['period_end'].strftime('%Y-%m-%d')}")
-        lines.append(f"  - Ovulation: {pred['ovulation_date'].strftime('%Y-%m-%d')}")
-        lines.append("")
+    lines.extend(chr(10).join([f"Cycle {i+1} prediction:", f"  - Period start: {pred['period_start'].strftime('%Y-%m-%d')}", f"  - Period end: {pred['period_end'].strftime('%Y-%m-%d')}", f"  - Ovulation: {pred['ovulation_date'].strftime('%Y-%m-%d')}", ""]) for i, pred in enumerate(predictions))
     lines.append("Estimates only — cycles vary, and this is not medical advice or contraception. If a period is late and pregnancy is possible, take a test and talk to a clinician if needed ♡")
     display_response(chr(10).join(lines))
     update_status("Prediction displayed ♡")
