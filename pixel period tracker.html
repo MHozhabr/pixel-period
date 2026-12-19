@@ -518,7 +518,8 @@ window.getLocalAssistantReply = function(kind, question, cycleDay, phase, avgCyc
     var day = parseInt(cycleDay, 10) || 0;
     var avg = parseInt(avgCycle, 10) || 0;
     var count = parseInt(periodCount, 10) || 0;
-    var phaseName = phase || "Unknown";
+    var phaseName = (phase || "Unknown").replace(" Phase", "").replace(" Window", "");
+    if (["Menstrual", "Follicular", "Ovulation", "Luteal"].indexOf(phaseName) === -1) phaseName = "Unknown";
     var disclaimer = "♡ Pixel-chan note: I am a cute local companion, not a medical professional. This is general wellness information, not medical advice. If pain is severe, bleeding is very heavy, a period is late and pregnancy is possible, or anything feels wrong, please talk to a clinician or urgent care.";
     function pick(list) { return list[Math.abs(day + new Date().getDate() + q.length) % list.length]; }
     function contextLine() {
