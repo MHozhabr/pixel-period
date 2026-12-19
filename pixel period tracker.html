@@ -459,29 +459,30 @@
             <button id="clear-data-button">Clear All Data</button>
         </div>
 
-        <!-- AI Assistant Section -->
+        <!-- Local Assistant Section: Pixel-chan, offline, no API, no key -->
         <div class="ai-section">
-            <h2>AI Cycle Assistant</h2>
+            <h2>✨ Pixel-chan — Local Cycle Assistant ♡</h2>
 
-            <label for="question-input">Ask your question:</label>
-            <textarea id="question-input" placeholder="e.g., Why do I feel bloated before my period?"></textarea>
+            <label for="question-input">Ask Pixel-chan (offline, no API key!):</label>
+            <textarea id="question-input" placeholder="e.g. I have cramps — what helps?"></textarea>
 
-            <button id="ask-button">Ask Gemini</button>
+            <button id="ask-button">Ask Pixel-chan ♡</button>
 
-            <label>Quick Insights:</label>
+            <label>Quick local tips ♡:</label>
             <div class="quick-buttons">
                 <button id="tip-menstrual">Menstrual Tip</button>
                 <button id="tip-ovulation">Ovulation Tip</button>
                 <button id="tip-luteal">Luteal Tip</button>
-                <button id="meal-idea">Cycle Meal</button>
-                <button id="analyze-symptoms">Analyze Symptoms</button>
+                <button id="meal-idea">Meal Idea ♡</button>
+                <button id="analyze-symptoms">Symptom Tips ♡</button>
                 <!-- --- Smaller Font Button --- -->
                 <button id="predict-next">Predict Next Period</button>
                 <!-- ------------------------- -->
             </div>
 
-            <label for="response-output">Response:</label>
-            <div id="response-output" class="response-area">Response will appear here...</div>
+            <label for="response-output">Pixel-chan says:</label>
+            <div id="response-output" class="response-area">Pixel-chan is here ♡ Ask me about cramps, bloating, mood, meals, or your phase!</div>
+            <p style="font-size:0.85em; opacity:0.85; margin-top:8px;">♡ Pixel-chan runs 100% locally in your browser — no API, no key, no network call for tips. General wellness info only, not medical advice.</p>
         </div>
 
         <div class="status-bar" id="status-bar">Status: Ready</div>
@@ -508,59 +509,97 @@
     </py-config>
 
     <script>
-        // --- JavaScript Function to Call Gemini API ---
-        const GEMINI_API_KEY = "GEMINI-API-KEY";
+        // --- Pixel-chan: local rule-based assistant (offline, no API, no key) ---
+// Tips are generated in the browser from cycle data already in the app.
+// No network request is made for tips and no secret is stored in this file.
+window.getLocalAssistantReply = function(kind, question, cycleDay, phase, avgCycle, periodCount) {
+    var NL = String.fromCharCode(10);
+    var q = (question || "").toLowerCase();
+    var day = parseInt(cycleDay, 10) || 0;
+    var avg = parseInt(avgCycle, 10) || 0;
+    var count = parseInt(periodCount, 10) || 0;
+    var phaseName = phase || "Unknown";
+    var disclaimer = "♡ Pixel-chan note: I am a cute local companion, not a medical professional. This is general wellness information, not medical advice. If pain is severe, bleeding is very heavy, a period is late and pregnancy is possible, or anything feels wrong, please talk to a clinician or urgent care.";
+    function pick(list) { return list[Math.abs(day + new Date().getDate() + q.length) % list.length]; }
+    function contextLine() {
+        if (count === 0) return "I do not see a logged period yet, so these are general tips. Log your first period day and I can tailor them to your cycle day and phase ♡";
+        var parts = [];
+        if (day > 0) parts.push("cycle day " + day);
+        parts.push(phaseName + " phase");
+        if (avg > 0) parts.push("average cycle about " + avg + " days");
+        parts.push(count + (count === 1 ? " period logged" : " periods logged"));
+        return "From your tracker I see: " + parts.join(", ") + ".";
+    }
+    var phaseTips = {
+        Menstrual: ["Rest is productive too, okay? A warm pack on your tummy or lower back, comfy clothes, and gentle stretching can feel like a hug ♡", "Try iron-rich foods like lentils, beans, spinach, or eggs, paired with vitamin C foods like citrus or peppers, and keep sipping water.", "Keep today soft: short walks, warm drinks, and an early bedtime can help you feel more like yourself again."],
+        Follicular: ["Energy often starts bubbling back up now — a walk, light workout, or dancing to one favorite song is a lovely way to use it ♡", "Protein at breakfast and colorful veggies can support steady energy while your body prepares for ovulation.", "This is a great phase for planning and trying something new. Small steps, sparkly progress!"],
+        Ovulation: ["You may notice more energy and clearer skin around ovulation. Hydrate well and enjoy fiber-rich foods ♡", "Fertile-window estimates in apps are only estimates — they are not reliable contraception or a guarantee of pregnancy.", "A balanced plate with protein, whole grains, and veggies helps keep your sparkle steady today."],
+        Luteal: ["PMS feelings can visit in this phase. Regular sleep, daylight, and gentle movement are your cozy armor ♡", "If bloating bothers you, try smaller meals, less salty food, and a short walk after eating.", "Nuts, seeds, leafy greens, yogurt, and warm herbal tea can be comforting choices before your period."],
+        Unknown: ["Log the first day of your period and I can match tips to your cycle day and phase ♡", "Basics that help in every phase: sleep, water, regular meals, daylight, and gentle movement.", "Tracking symptoms for a few cycles makes patterns easier to spot — future you will say thanks!"]
+    };
+    function phaseTip(name) { return pick(phaseTips[name] || phaseTips.Unknown); }
+    var symptomRules = [
+        [["headache", "migraine"], "Headache", "Rest in a dim, quiet place, drink water, and eat something small if you have skipped meals. Get urgent care for a sudden worst-ever headache, vision changes, weakness, or fever."],
+        [["back pain", "backache", "lower back"], "Back pain", "Warmth, gentle knee-to-chest stretches, and changing position often can soothe your back."],
+        [["cramp", "period pain", "stomach pain", "abdominal pain", "tummy pain"], "Cramps", "A heat pack, gentle movement, warm drinks, and rest help many people. Pain that stops daily life, gets worse, or comes with fever or fainting deserves medical care."],
+        [["bloat", "bloated", "swollen", "puffy"], "Bloating", "Hormone shifts before and during a period can make you retain fluid and feel bloated. Smaller meals, less salt, water, fiber, and a walk after eating may help."],
+        [["nausea", "nauseous", "vomit", "feel sick"], "Nausea", "Small bland snacks, ginger tea, fresh air, and slow sips of water can be gentler than a big meal."],
+        [["tired", "fatigue", "exhausted", "sleep", "insomnia", "no energy"], "Tiredness", "Aim for a regular sleep time, morning daylight, and iron-rich meals. Short naps are fine; long late naps can make night sleep harder."],
+        [["mood", "anxious", "anxiety", "sad", "irritable", "pms", "emotional", "cry", "stress"], "Mood", "Be extra kind to yourself: daylight, movement, regular meals, and talking to someone you trust can help. If low mood is severe or persistent, please reach out to a clinician or support line."],
+        [["acne", "pimple", "skin", "breakout"], "Skin", "Gentle cleansing, moisturizer, sunscreen, and not picking spots help. Hormonal breakouts often calm after your period starts."],
+        [["craving", "hungry", "appetite", "chocolate", "sugar"], "Cravings", "Cravings are common before a period. A satisfying snack with protein or fiber, plus the treat you actually want, beats fighting yourself ♡"],
+        [["heavy bleeding", "heavy period", "clot", "soaking"], "Heavy bleeding", "Change protection regularly and note how fast you soak through it. Soaking a pad or tampon every hour, large clots, dizziness, or feeling faint needs urgent medical advice."],
+        [["spotting", "spot"], "Spotting", "Light spotting can happen around ovulation or before a period. Note the dates; repeated, painful, or post-sex spotting should be checked by a clinician."],
+        [["breast", "tender chest", "sore chest"], "Breast tenderness", "A supportive bra, warmth or a cool pack, and less caffeine may feel better before your period."],
+        [["constipat", "diarrhea", "diarrhoea", "digestion", "gas", "stomach upset"], "Digestion", "Fiber, water, yogurt or fermented foods, and gentle walks support your tummy. Period hormones can speed up or slow down digestion."],
+        [["dizzy", "dizziness", "iron", "anemia", "anaemia", "faint"], "Dizziness and iron", "Sit or lie down if you feel faint, and eat iron-rich foods with vitamin C. Repeated dizziness or fainting should be checked promptly."],
+        [["discharge", "mucus"], "Discharge", "Clear or stretchy discharge often increases near ovulation. Itching, burning, a strong odor, or unusual color should be checked by a clinician."],
+        [["late", "missed", "irregular", "not come", "delayed"], "Late or irregular period", "Stress, illness, travel, weight changes, and many other things can shift a cycle. If pregnancy is possible, take a pregnancy test, and see a clinician if periods stay missing or very irregular."],
+        [["fertile", "ovulat", "pregnan", "conceive"], "Fertility", "Ovulation usually happens about 14 days before the next period, but bodies vary. App predictions are estimates only, not contraception."],
+        [["exercise", "workout", "gym", "run", "yoga"], "Movement", "Move in a way that matches your energy: gentle yoga or walks on crampy days, stronger workouts when you feel sparkly. Stop if you feel dizzy or in sharp pain."],
+        [["food", "eat", "diet", "nutrition"], "Food", "Build plates with protein, fiber-rich carbs, colorful veggies, and healthy fats. Tap Meal Idea and I will match an idea to your phase ♡"]
+    ];
+    function symptomTips(text) {
+        var found = [];
+        symptomRules.forEach(function(rule) {
+            var hit = rule[0].some(function(word) { return text.indexOf(word) !== -1; });
+            if (hit) found.push("• " + rule[1] + ": " + rule[2]);
+        });
+        return found;
+    }
+    var mealIdeas = {
+        Menstrual: ["Warm lentil soup with spinach and a squeeze of lemon, plus crusty bread ♡", "Eggs, roasted potatoes, and sauteed greens — cozy and iron-friendly."],
+        Follicular: ["Chicken or tofu stir-fry with broccoli, peppers, and rice.", "Greek yogurt bowl with berries, oats, and seeds for bright energy."],
+        Ovulation: ["Salmon or chickpea salad with quinoa, cucumber, tomatoes, and herbs.", "Veggie noodle bowl with edamame and a peanut-lime sauce."],
+        Luteal: ["Sweet potato, black bean, and avocado tacos with yogurt sauce.", "Oats with banana, walnuts, and cinnamon — warm, filling, and PMS-friendly."],
+        Unknown: ["A balanced bowl: protein, whole grains, colorful veggies, and a tasty sauce ♡", "Soup and a sandwich — simple, warm, and nourishing."]
+    };
+    var lines = [];
+    if (kind === "meal") {
+        lines.push("Pixel-chan meal idea for your " + phaseName + " phase ♡", contextLine(), pick(mealIdeas[phaseName] || mealIdeas.Unknown), "Add water or a warm drink, and eat enough — you deserve fuel, not restriction.");
+    } else if (kind === "menstrual" || kind === "ovulation" || kind === "luteal" || kind === "follicular") {
+        var wanted = kind.charAt(0).toUpperCase() + kind.slice(1);
+        lines.push("Pixel-chan " + wanted + " tip ♡", contextLine(), phaseTip(wanted));
+        if (count > 0 && phaseName !== wanted) lines.push("Right now your tracker puts you in the " + phaseName + " phase, so save this sparkle for the " + wanted + " days too!");
+    } else if (kind === "symptoms") {
+        var foundSymptoms = symptomTips(q);
+        lines.push("Pixel-chan symptom tips ♡", contextLine());
+        if (foundSymptoms.length) { lines = lines.concat(foundSymptoms); }
+        else { lines.push(phaseTip(phaseName), "Tell me what you feel in the question box — for example cramps, bloating, headache, tired, mood, acne, or back pain — then tap Symptom Tips again."); }
+    } else if (kind === "predict") {
+        lines.push("Pixel-chan prediction help ♡", contextLine(), count === 0 ? "Log at least one period start date and I can estimate the next one from your cycle." : "Your estimate uses your logged periods and average cycle length. Bodies are not clocks, so treat dates as a guide, not a promise.");
+    } else {
+        var found = symptomTips(q);
+        lines.push("Hi hi, Pixel-chan here ♡", contextLine());
+        if (found.length) { lines = lines.concat(found); }
+        else if (q.indexOf("phase") !== -1 || q.indexOf("cycle day") !== -1 || q.indexOf("where am i") !== -1) { lines.push(phaseTip(phaseName)); }
+        else { lines.push(phaseTip(phaseName), "I answer locally from your cycle day, phase, and keywords. Try asking about cramps, bloating, headache, mood, tiredness, acne, cravings, a late period, fertility, exercise, or food."); }
+    }
+    lines.push("", disclaimer);
+    return lines.join(NL);
+};
 
-        window.callGeminiAPI = async function(prompt) {
-            const statusElement = document.getElementById("status-bar");
-            if (!GEMINI_API_KEY || GEMINI_API_KEY === "GEMINI-API-KEY") { statusElement.innerText = "Status: AI not configured"; return "AI assistant is not configured yet. Add a valid Gemini API key in the code to enable it. Tracking and predictions still work offline."; }         statusElement.innerText = "Status: Asking Gemini (JS)...";
-            console.log("Calling Gemini API with prompt:", prompt);
-
-            const model = "gemini-1.5-flash";
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`;
-
-            const payload = {
-                contents: [{
-                    parts: [{
-                        text: prompt // Full prompt is built in Python
-                    }]
-                }]
-            };
-
-            try {
-                const response = await fetch(apiUrl, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(payload)
-                });
-
-                if (!response.ok) {
-                    const errorData = await response.json();
-                    console.error("Gemini API Error Response:", errorData);
-                    throw new Error(`API request failed with status ${response.status}: ${errorData.error?.message || 'Unknown error'}`);
-                }
-
-                const result = await response.json();
-                console.log("Gemini API Response:", result);
-
-                if (result.candidates && result.candidates.length > 0 && result.candidates[0].content.parts.length > 0) {
-                    statusElement.innerText = "Status: Response received (JS)";
-                    return result.candidates[0].content.parts[0].text;
-                } else {
-                    console.warn("API response was successful but content was empty or unexpected:", result);
-                    statusElement.innerText = "Status: Empty response (JS)";
-                    return "Sorry, I couldn't generate a response based on that. Please try rephrasing.";
-                }
-            } catch (error) {
-                console.error("Gemini API Error (JS):", error);
-                statusElement.innerText = "Status: Error occurred (JS)";
-                return `Error: Could not connect to the AI assistant. Details: ${error.message}`;
-            }
-        };
-
-        // --- Simple JS Helper for Messages ---
+// --- Simple JS Helper for Messages ---
         window.showMessage = function(text) {
              const statusElement = document.getElementById("status-bar");
              statusElement.innerText = `Status: ${text}`;
@@ -619,7 +658,7 @@
         garden_explanation_div = document.getElementById("garden-explanation")
         # --------------------------
 
-        # AI Elements
+        # Pixel-chan local assistant elements
         question_input = document.getElementById("question-input")
         ask_button = document.getElementById("ask-button")
         response_output = document.getElementById("response-output")
@@ -1228,145 +1267,64 @@
 
         # -----------------------------------------
 
-        @when("click", "#ask-button")
-        async def handle_ask_click(event):
-            """Handles the 'Ask Gemini' button click."""
-            # Get the user's question from the input field
-            question = question_input.value.strip()
-            # Validate that a question was entered
-            if not question:
-                update_status("Error: Please enter a question.")
-                display_response("Please enter a question.")
-                return
+        # --- Pixel-chan local assistant handlers (offline, no API, no key) ---
+def local_assistant_reply(kind, question=""):
+    cycle_info = CycleInfo()
+    return js.getLocalAssistantReply(kind, question or "", cycle_info.cycle_day or 0, cycle_info.phase or "Unknown", cycle_info.avg_cycle_length or 0, len(cycle_info.period_data or []))
 
-            # Update UI to show processing state
-            update_status("Asking Gemini (Py -> JS)...")
-            display_response("Thinking...")
-            ask_button.disabled = True # Disable the button to prevent multiple clicks
+def show_local_reply(kind, question=""):
+    display_response(local_assistant_reply(kind, question))
+    update_status("Pixel-chan replied locally ♡ No API, no key!")
 
-            try:
-                # Get current cycle information to provide context
-                cycle_info = CycleInfo()
-                # Build a context string if cycle data exists
-                context = ""
-                if cycle_info.cycle_day:
-                    context = f" (Currently on day {cycle_info.cycle_day} of the {cycle_info.phase}, with an average cycle length of {cycle_info.avg_cycle_length} days)"
+@when("click", "#ask-button")
+async def handle_ask_click(event):
+    question = question_input.value.strip()
+    if not question:
+        update_status("Please type a question for Pixel-chan first ♡")
+        display_response("Ask me about cramps, bloating, headache, mood, tiredness, acne, cravings, meals, fertility, or a late period ♡")
+        return
+    show_local_reply("ask", question)
 
-                # Construct the full prompt for the AI, including context
-                full_prompt = (
-                    f"You are a helpful and informative AI assistant focused on women's health, "
-                    f"specifically menstrual cycles. Provide accurate, safe, and supportive information. "
-                    f"Always encourage consulting a healthcare professional for personal medical advice. "
-                    f"User context: {context}. "
-                    f"\n\nUser's question: {question}"
-                )
-                # Call the JavaScript function to interact with the Gemini API
-                response_text = await js.callGeminiAPI(full_prompt)
-                # Display the AI's response
-                display_response(response_text)
-            except Exception as e:
-                # Handle any errors that occurred during the process
-                error_msg = f"An error occurred in Python handler: {e}"
-                display_response(error_msg)
-                update_status("Error occurred (Py)")
-                print(error_msg) # Log the error to the browser console
-            finally:
-                # Re-enable the button regardless of success or failure
-                ask_button.disabled = False
+@when("click", "#tip-menstrual")
+async def tip_menstrual_click(event):
+    show_local_reply("menstrual")
 
-        async def handle_quick_button(prompt, use_context=True):
-            """Generic handler for quick buttons."""
-            # Update UI to show processing state
-            update_status("Asking Gemini (Quick)...")
-            display_response("Thinking...")
-            # Disable all AI-related buttons to prevent multiple simultaneous requests
-            # Updated list to include predict_next_button
-            for btn_id in ["ask-button", "tip-menstrual", "tip-ovulation", "tip-luteal", "meal-idea", "analyze-symptoms", "predict-next"]:
-                 btn = document.getElementById(btn_id)
-                 if btn: btn.disabled = True
+@when("click", "#tip-ovulation")
+async def tip_ovulation_click(event):
+    show_local_reply("ovulation")
 
-            try:
-                cycle_info = CycleInfo()
-                full_prompt = prompt
-                # Add cycle context to the prompt if requested and data is available
-                if use_context and cycle_info.cycle_day:
-                     context = f" (Currently on day {cycle_info.cycle_day} of the {cycle_info.phase}, with an average cycle length of {cycle_info.avg_cycle_length} days)"
-                     full_prompt = f"User context: {context}. {prompt}"
+@when("click", "#tip-luteal")
+async def tip_luteal_click(event):
+    show_local_reply("luteal")
 
-                # Call the JavaScript function to interact with the Gemini API
-                response_text = await js.callGeminiAPI(full_prompt)
-                # Display the AI's response
-                display_response(response_text)
-            except Exception as e:
-                # Handle any errors that occurred during the process
-                error_msg = f"An error occurred in quick button handler: {e}"
-                display_response(error_msg)
-                update_status("Error occurred (Quick)")
-                print(error_msg) # Log the error to the browser console
-            finally:
-                 # Re-enable all AI-related buttons
-                 # Updated list to include predict_next_button
-                for btn_id in ["ask-button", "tip-menstrual", "tip-ovulation", "tip-luteal", "meal-idea", "analyze-symptoms", "predict-next"]:
-                     btn = document.getElementById(btn_id)
-                     if btn: btn.disabled = False
+@when("click", "#meal-idea")
+async def meal_idea_click(event):
+    show_local_reply("meal")
 
-        # --- Specific Quick Button Handlers ---
-        @when("click", "#tip-menstrual")
-        async def tip_menstrual_click(event):
-            prompt = "Give me one short, actionable health tip for someone in their menstrual phase. Be encouraging and frame it like a retro game character."
-            await handle_quick_button(prompt)
+@when("click", "#analyze-symptoms")
+async def analyze_symptoms_click(event):
+    show_local_reply("symptoms", question_input.value.strip())
 
-        @when("click", "#tip-ovulation")
-        async def tip_ovulation_click(event):
-             prompt = "Give me one short, actionable health tip for someone around ovulation. Be encouraging and frame it like a retro game character."
-             await handle_quick_button(prompt)
+@when("click", "#predict-next")
+async def predict_next_click(event):
+    cycle_info = CycleInfo()
+    if not cycle_info.period_data or len(cycle_info.period_data) < MIN_CYCLES_FOR_PREDICTION:
+        show_local_reply("predict")
+        update_status("Log more period dates for a prediction ♡")
+        return
+    predictions = cycle_info.get_predictions(2)
+    lines = ["Pixel-chan prediction ♡", "", f"Based on your average cycle length ({cycle_info.avg_cycle_length} days), here are the estimated dates:", ""]
+    for i, pred in enumerate(predictions):
+        lines.append(f"Cycle {i+1} prediction:")
+        lines.append(f"  - Period start: {pred['period_start'].strftime('%Y-%m-%d')}")
+        lines.append(f"  - Period end: {pred['period_end'].strftime('%Y-%m-%d')}")
+        lines.append(f"  - Ovulation: {pred['ovulation_date'].strftime('%Y-%m-%d')}")
+        lines.append("")
+    lines.append("Estimates only — cycles vary, and this is not medical advice or contraception. If a period is late and pregnancy is possible, take a test and talk to a clinician if needed ♡")
+    display_response(chr(10).join(lines))
+    update_status("Prediction displayed ♡")
 
-        @when("click", "#tip-luteal")
-        async def tip_luteal_click(event):
-             prompt = "Give me one short, actionable health tip for someone in their luteal phase. Be encouraging and frame it like a retro game character."
-             await handle_quick_button(prompt)
-
-        @when("click", "#meal-idea")
-        async def meal_idea_click(event):
-             prompt = "Suggest one simple, healthy meal idea that might be particularly good during the luteal phase of the cycle. Frame it like a retro game character."
-             await handle_quick_button(prompt)
-
-        @when("click", "#analyze-symptoms")
-        async def analyze_symptoms_click(event):
-            # This is a placeholder. You could integrate symptom logging later.
-            prompt = "Act as a caring AI health assistant. Provide general advice on how cycle phases can affect mood and energy, and suggest gentle ways to manage common symptoms like bloating or irritability during different phases. Frame it like a retro game character."
-            await handle_quick_button(prompt)
-
-        @when("click", "#predict-next")
-        async def predict_next_click(event):
-            cycle_info = CycleInfo()
-            # Check if there is enough data to make a prediction
-            if not cycle_info.period_data or len(cycle_info.period_data) < MIN_CYCLES_FOR_PREDICTION:
-                 # If not enough data, ask the AI to explain why
-                 prompt = (
-                     f"Explain why at least {MIN_CYCLES_FOR_PREDICTION} cycle dates are needed to make a prediction. "
-                     f"Encourage the user to log more dates. Frame it like a helpful retro game character."
-                 )
-                 await handle_quick_button(prompt, use_context=False)
-                 return
-
-            # Get predictions for the next 2 cycles
-            predictions = cycle_info.get_predictions(2)
-            # Format the predictions into a string to display
-            pred_text = "Based on your average cycle length, here are the predicted dates:\n\n"
-            for i, pred in enumerate(predictions):
-                pred_text += (
-                    f"**Cycle {i+1} Prediction:**\n"
-                    f"  - Period Start: {pred['period_start'].strftime('%Y-%m-%d')}\n"
-                    f"  - Period End: {pred['period_end'].strftime('%Y-%m-%d')} (est. { (pred['period_end'] - pred['period_start']).days + 1 } days)\n"
-                    f"  - Ovulation: {pred['ovulation_date'].strftime('%Y-%m-%d')}\n\n"
-                )
-            # Display the formatted predictions directly
-            display_response(pred_text)
-            update_status("Prediction displayed.")
-
-
-        # --- Initialization ---
+# --- Initialization ---
         # Set the date input to today's date by default for convenience
         today_str = datetime.now().date().isoformat()
         new_period_date_input.value = today_str
@@ -1375,7 +1333,7 @@
         # Perform the initial rendering of the UI components
         render_all()
         # Update the status bar to indicate the app is ready
-        update_status("Ready. Add dates, edit, or ask AI.")
+        update_status("Ready. Add dates, edit, or ask Pixel-chan ♡.")
 
         # Print a message to the browser console to confirm initialization
         print("Pixel Period Palace App (with edits/lengths/layout/guide/ovulation priority) initialized.")
