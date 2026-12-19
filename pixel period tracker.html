@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pixel Period Palace</title>
+    <title>Pixel Period</title>
 
     <!-- PyScript -->
     <link rel="stylesheet" href="https://pyscript.net/releases/2024.1.1/core.css">
@@ -403,7 +403,7 @@
 </head>
 <body>
     <div class="container">
-        <h1>Pixel Period Palace</h1>
+        <h1>Pixel Period</h1>
 
         <!-- Cycle Tracking Section -->
         <div class="cycle-section">
@@ -463,7 +463,7 @@
         <div class="ai-section">
             <h2>✨ Pixel-chan — Local Cycle Assistant ♡</h2>
 
-            <label for="question-input">Ask Pixel-chan (offline, no API key!):</label>
+            <label for="question-input">Ask Pixel-chan ♡:</label>
             <textarea id="question-input" placeholder="e.g. I have cramps — what helps?"></textarea>
 
             <button id="ask-button">Ask Pixel-chan ♡</button>
@@ -482,7 +482,7 @@
 
             <label for="response-output">Pixel-chan says:</label>
             <div id="response-output" class="response-area">Pixel-chan is here ♡ Ask me about cramps, bloating, mood, meals, or your phase!</div>
-            <p style="font-size:0.85em; opacity:0.85; margin-top:8px;">♡ Pixel-chan runs 100% locally in your browser — no API, no key, no network call for tips. General wellness info only, not medical advice.</p>
+            <p style="font-size:0.85em; opacity:0.85; margin-top:8px;">♡ Pixel-chan runs 100% locally in your browser. General wellness info only, not medical advice.</p>
         </div>
 
         <div class="status-bar" id="status-bar">Status: Ready</div>
@@ -1275,7 +1275,7 @@ def local_assistant_reply(kind, question=""):
 
 def show_local_reply(kind, question=""):
     display_response(local_assistant_reply(kind, question))
-    update_status("Pixel-chan replied locally ♡ No API, no key!")
+    update_status("Pixel-chan replied locally ♡")
 
 @when("click", "#ask-button")
 async def handle_ask_click(event):
@@ -1326,7 +1326,7 @@ async def predict_next_click(event):
         update_status("Ready. Add dates, edit, or ask Pixel-chan ♡.")
 
         # Print a message to the browser console to confirm initialization
-        print("Pixel Period Palace App (with edits/lengths/layout/guide/ovulation priority) initialized.")
+        print("Pixel Period App (with edits/lengths/layout/guide/ovulation priority) initialized.")
 
     </script>
 </body>
